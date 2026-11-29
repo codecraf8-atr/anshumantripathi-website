@@ -34,7 +34,10 @@
 ## Current status
 - Development branch created.
 - Initial source inspection confirms standalone HTML baseline.
-- Implementation and QA are not yet completed.
+- Initial static page implementation committed on feature branch: About (`about.html`), Writing archive (`writing/index.html`), Projects archive (`projects/index.html`), and homepage navigation/cards integration.
+- Writing archive is an intentional empty state pending CMS integration and initial article content.
+- Projects currently lists illustrative project summaries and status labels; details require review and refinement before public release.
+- QA, CMS connection and production deployment are not yet completed.
 - Sanity project setup (project ID, dataset and access) will be required to connect live CMS publishing; no secrets are stored in this repository.
 
 ## Decision log
