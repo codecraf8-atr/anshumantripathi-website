@@ -14,6 +14,7 @@ export default async function handler(req, res) {
         title: p.title,
         excerpt: p.excerpt || "",
         category: p.category || "Essay",
+        coverImage: p.coverImage || "",
         readingTime: p.readingTime || 1,
         publishedAt: effectiveDate(p),
       }))

@@ -22,6 +22,7 @@ export default async function handler(req, res) {
           title: post.title,
           excerpt: post.excerpt || "",
           category: post.category || "Essay",
+          coverImage: post.coverImage || "",
           content: post.content || "",
           readingTime: post.readingTime || 1,
           publishedAt: effectiveDate(post),
