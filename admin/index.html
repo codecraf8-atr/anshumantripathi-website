@@ -80,6 +80,12 @@ a{color:inherit;text-decoration:none}
 .cover-preview{max-height:110px;border-radius:12px;border:1px solid var(--line);display:block}
 .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap}
 .toolbar-right{display:flex;align-items:center;gap:8px}
+.fmt-bar{display:flex;gap:5px;flex-wrap:wrap;align-items:center;background:var(--alt);border:1px solid var(--line);border-radius:12px 12px 0 0;padding:7px 9px;border-bottom:none}
+.fmt-btn{border:1px solid transparent;background:transparent;color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;padding:5px 9px;border-radius:8px;cursor:pointer;line-height:1;transition:background .12s,border-color .12s}
+.fmt-btn:hover{background:#fff;border-color:var(--line)}
+.fmt-sep{width:1px;height:18px;background:rgba(0,0,0,.12);margin:0 3px}
+.body-area.with-bar{border-radius:0 0 12px 12px}
+.preview.with-bar{border-radius:0 0 12px 12px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .spacer{flex:1}
 .hint{font-size:12px;color:var(--muted);margin-top:5px}
@@ -216,8 +222,23 @@ a{color:inherit;text-decoration:none}
           </div>
         </div>
       </div>
-      <textarea id="pContent" class="body-area" placeholder="## Opening idea&#10;&#10;Write freely in Markdown..."></textarea>
-      <div id="pPreview" class="preview hidden"></div>
+      <div id="fmtBar" class="fmt-bar" role="toolbar" aria-label="Formatting tools">
+        <button type="button" class="fmt-btn" data-fmt="bold" title="Bold">B</button>
+        <button type="button" class="fmt-btn" data-fmt="italic" title="Italic" style="font-style:italic">I</button>
+        <div class="fmt-sep"></div>
+        <button type="button" class="fmt-btn" data-fmt="h2" title="Heading">H2</button>
+        <button type="button" class="fmt-btn" data-fmt="h3" title="Subheading">H3</button>
+        <div class="fmt-sep"></div>
+        <button type="button" class="fmt-btn" data-fmt="ul" title="Bullet list">• List</button>
+        <button type="button" class="fmt-btn" data-fmt="ol" title="Numbered list">1. List</button>
+        <button type="button" class="fmt-btn" data-fmt="quote" title="Quote">❝ Quote</button>
+        <button type="button" class="fmt-btn" data-fmt="code" title="Code">&lt;/&gt;</button>
+        <div class="fmt-sep"></div>
+        <button type="button" class="fmt-btn" data-fmt="link" title="Insert Link">Link</button>
+        <button type="button" class="fmt-btn" data-fmt="hr" title="Horizontal Divider">—</button>
+      </div>
+      <textarea id="pContent" class="body-area with-bar" placeholder="## Opening idea&#10;&#10;Write freely using the toolbar above…"></textarea>
+      <div id="pPreview" class="preview with-bar hidden"></div>
     </div>
 
     <div id="editorMsg" class="msg"></div>
@@ -504,6 +525,57 @@ $('coverFileInput').addEventListener('change', async (e) => {
 });
 
 $('insertImgBtn').addEventListener('click', () => $('inlineFileInput').click());
+function applyFmt(kind) {
+  const ta = $('pContent');
+  if (ta.classList.contains('hidden')) {
+    $('modeWrite').click();
+  }
+  const start = ta.selectionStart ?? 0;
+  const end = ta.selectionEnd ?? 0;
+  const sel = ta.value.slice(start, end);
+  let rep = '';
+  let cursorOffset = 0;
+  const wrap = (prefix, suffix, placeholder) => {
+    const inner = sel || placeholder;
+    rep = prefix + inner + suffix;
+    cursorOffset = start + prefix.length + inner.length;
+  };
+  const linePrefix = (prefix, placeholder) => {
+    const needNl = start > 0 && ta.value[start - 1] !== '\n' ? '\n' : '';
+    const inner = sel || placeholder;
+    rep = needNl + prefix + inner;
+    cursorOffset = start + rep.length;
+  };
+  if (kind === 'bold') wrap('**', '**', 'bold text');
+  else if (kind === 'italic') wrap('*', '*', 'italic text');
+  else if (kind === 'code') wrap('`', '`', 'code');
+  else if (kind === 'h2') linePrefix('## ', 'Section heading');
+  else if (kind === 'h3') linePrefix('### ', 'Subheading');
+  else if (kind === 'ul') {
+    const needNl = start > 0 && ta.value[start - 1] !== '\n' ? '\n' : '';
+    rep = needNl + (sel ? sel.split('\n').map(l => '- ' + l).join('\n') : '- List item');
+    cursorOffset = start + rep.length;
+  } else if (kind === 'ol') {
+    const needNl = start > 0 && ta.value[start - 1] !== '\n' ? '\n' : '';
+    rep = needNl + (sel ? sel.split('\n').map((l, i) => `${i + 1}. ${l}`).join('\n') : '1. First item');
+    cursorOffset = start + rep.length;
+  } else if (kind === 'quote') linePrefix('> ', 'Quote or callout');
+  else if (kind === 'hr') {
+    const needNl = start > 0 && ta.value[start - 1] !== '\n' ? '\n' : '';
+    rep = needNl + '\n---\n\n';
+    cursorOffset = start + rep.length;
+  } else if (kind === 'link') {
+    const url = prompt('Enter URL (https://...)');
+    if (!url) return;
+    const label = sel || 'Link text';
+    rep = `[${label}](${url.trim()})`;
+    cursorOffset = start + rep.length;
+  }
+  ta.value = ta.value.slice(0, start) + rep + ta.value.slice(end);
+  ta.focus();
+  ta.setSelectionRange(cursorOffset, cursorOffset);
+}
+document.querySelectorAll('.fmt-btn').forEach(b => b.addEventListener('click', () => applyFmt(b.dataset.fmt)));
 $('inlineFileInput').addEventListener('change', async (e) => {
   const file = e.target.files?.[0]; e.target.value = '';
   if (!file) return;
