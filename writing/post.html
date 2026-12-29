@@ -71,6 +71,31 @@ function renderMd(md) {
     if (!r.ok) throw new Error('Not found');
     const { post } = await r.json();
     document.title = `${post.title} — Anshuman Tripathi`;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && post.excerpt) metaDesc.setAttribute('content', post.excerpt);
+    const setOg = (prop, val) => {
+      if (!val) return;
+      let m = document.querySelector(`meta[property="${prop}"]`);
+      if (!m) { m = document.createElement('meta'); m.setAttribute('property', prop); document.head.appendChild(m); }
+      m.setAttribute('content', val);
+    };
+    setOg('og:type', 'article');
+    setOg('og:title', post.title);
+    setOg('og:description', post.excerpt || '');
+    setOg('og:url', location.href);
+    if (post.coverImage) setOg('og:image', post.coverImage.startsWith('/') ? location.origin + post.coverImage : post.coverImage);
+    const ld = document.createElement('script');
+    ld.type = 'application/ld+json';
+    ld.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: post.title,
+      description: post.excerpt || '',
+      datePublished: post.publishedAt || undefined,
+      author: { '@type': 'Person', name: 'Anshuman Tripathi', url: 'https://anshumantripathi.co.in' },
+      mainEntityOfPage: location.href
+    });
+    document.head.appendChild(ld);
     const dt = post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' }) : '';
     el.innerHTML = `
       <section class="intro">
@@ -81,6 +106,13 @@ function renderMd(md) {
         ${post.coverImage ? `<img class="hero-img" src="${esc(safeUrl(post.coverImage))}" alt="${esc(post.title)}">` : ''}
       </section>
       <article class="reading">${renderMd(post.content)}</article>`;
+    try {
+      const k = `at_viewed_${post.slug}`;
+      if (!sessionStorage.getItem(k)) {
+        sessionStorage.setItem(k, '1');
+        fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: post.slug }) }).catch(() => {});
+      }
+    } catch {}
   } catch {
     el.innerHTML = `<section class="intro"><a class="back" href="/writing/">← All writing</a><h1 class="h1">Essay not found.</h1><p class="excerpt">It may still be a draft, scheduled for later, or removed.</p></section>`;
   }

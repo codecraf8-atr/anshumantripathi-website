@@ -40,6 +40,10 @@ a{color:inherit;text-decoration:none}
 .sidebar{padding:18px;position:sticky;top:76px;max-height:calc(100vh - 100px);display:flex;flex-direction:column}
 .sb-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .sb-top h2{font-size:17px;letter-spacing:-.02em}
+.stats-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.stat-box{background:var(--alt);border-radius:12px;padding:10px 12px}
+.stat-box .n{font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--ink)}
+.stat-box .l{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tab{border:none;background:var(--alt);color:var(--muted);font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer}
 .tab.active{background:var(--ink);color:#fff}
@@ -131,6 +135,10 @@ a{color:inherit;text-decoration:none}
     <div class="sb-top">
       <h2>Posts</h2>
       <button id="newPostBtn" class="btn btn-primary" style="padding:6px 13px;font-size:13px">+ New</button>
+    </div>
+    <div class="stats-strip">
+      <div class="stat-box"><div id="statTotal" class="n">—</div><div class="l">Total Views</div></div>
+      <div class="stat-box"><div id="stat7d" class="n">—</div><div class="l">Last 7 Days</div></div>
     </div>
     <div class="tabs">
       <button class="tab active" data-filter="all">All</button>
@@ -226,6 +234,7 @@ a{color:inherit;text-decoration:none}
 <script>
 const $ = (id) => document.getElementById(id);
 let allPosts = [];
+let analyticsBySlug = {};
 let activeFilter = 'all';
 let editingSlug = null;
 
@@ -368,19 +377,27 @@ function renderList() {
     const label = p.status === 'scheduled' && p.isLive ? 'live' : p.status;
     const dt = p.publishedAt || p.scheduledAt || p.updatedAt;
     const shortDt = dt ? new Date(dt).toLocaleDateString('en-IN', { day:'numeric', month:'short' }) : '';
+    const views = analyticsBySlug[p.slug]?.totalViews || 0;
+    const viewsTxt = p.isLive ? ` · ${views} view${views === 1 ? '' : 's'}` : '';
     return `<button class="post-item ${p.slug === editingSlug ? 'active' : ''}" data-slug="${esc(p.slug)}">
       <div class="t">${esc(p.title)}</div>
-      <div class="m"><span class="pill ${esc(label)}">${esc(label)}</span><span>${esc(shortDt)}</span></div>
+      <div class="m"><span class="pill ${esc(label)}">${esc(label)}</span><span>${esc(shortDt)}${esc(viewsTxt)}</span></div>
     </button>`;
   }).join('');
   el.querySelectorAll('.post-item').forEach(btn => btn.addEventListener('click', () => selectPost(btn.dataset.slug)));
 }
 
 async function loadPosts() {
-  const r = await fetch('/api/admin/posts');
+  const [r, ar] = await Promise.all([fetch('/api/admin/posts'), fetch('/api/admin/analytics')]);
   if (r.status === 401) return showView('loginView');
   const d = await r.json();
   allPosts = d.posts || [];
+  if (ar.ok) {
+    const ad = await ar.json();
+    analyticsBySlug = ad.bySlug || {};
+    $('statTotal').textContent = String(ad.totalViews ?? 0);
+    $('stat7d').textContent = String(ad.views7d ?? 0);
+  }
   renderList();
 }
 
