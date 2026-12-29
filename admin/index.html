@@ -260,8 +260,8 @@ function renderMd(md) {
   const inline = (line) => line
     .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => `<img src="${esc(safeUrl(url))}" alt="${esc(alt)}" loading="lazy">`)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => `<a href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${label}</a>`);
 
   const lines = text.split('\n');
@@ -273,6 +273,7 @@ function renderMd(md) {
     const l = raw.trim();
     if (!l) { closeList(); continue; }
     if (/^@@BLOCK_\d+@@$/.test(l)) { closeList(); out.push(l); continue; }
+    if (/^---+$/.test(l)) { closeList(); out.push('<hr style="border:none;border-top:1px solid var(--line);margin:28px 0">'); continue; }
     if (l.startsWith('### ')) { closeList(); out.push(`<h3>${inline(l.slice(4))}</h3>`); continue; }
     if (l.startsWith('## ')) { closeList(); out.push(`<h2>${inline(l.slice(3))}</h2>`); continue; }
     if (l.startsWith('# ')) { closeList(); out.push(`<h1>${inline(l.slice(2))}</h1>`); continue; }
