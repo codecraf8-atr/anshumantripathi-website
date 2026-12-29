@@ -38,7 +38,7 @@ export default async function handler(req, res) {
       const content = String(body.content || "").trim();
       const excerpt = String(body.excerpt || "").trim().slice(0, 320);
       const coverImage = String(body.coverImage || "").trim();
-      const safeCover = /^(https:\/\/|\/api\/media\?key=media\/)/i.test(coverImage) ? coverImage : "";
+      const safeCover = /^(https:\/\/|\/api\/media\?key=media(%2F|\/))/i.test(coverImage) ? coverImage : "";
       const category = String(body.category || "Essay").trim().slice(0, 48) || "Essay";
       const status = ALLOWED_STATUSES.has(body.status) ? body.status : "draft";
       const slug = slugify(body.slug || title);
@@ -94,7 +94,7 @@ export default async function handler(req, res) {
       const nextContent = body.content !== undefined ? String(body.content).trim() : existing.content;
       const nextExcerpt = body.excerpt !== undefined ? String(body.excerpt).trim().slice(0, 320) : existing.excerpt;
       const rawCover = body.coverImage !== undefined ? String(body.coverImage).trim() : (existing.coverImage || "");
-      const nextCover = /^(https:\/\/|\/api\/media\?key=media\/)/i.test(rawCover) ? rawCover : "";
+      const nextCover = /^(https:\/\/|\/api\/media\?key=media(%2F|\/))/i.test(rawCover) ? rawCover : "";
       const nextCategory = body.category !== undefined ? String(body.category).trim().slice(0, 48) || "Essay" : existing.category;
       const nextStatus = ALLOWED_STATUSES.has(body.status) ? body.status : existing.status;
 
