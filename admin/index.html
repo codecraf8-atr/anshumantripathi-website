@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Writing Studio — Anshuman Tripathi</title>
+<style>
+:root{--bg:#fff;--alt:#f5f5f7;--ink:#1d1d1f;--muted:#6e6e73;--blue:#0071e3;--blue-h:#0077ed;--red:#d93025;--green:#137333;--amber:#b06000;--line:rgba(0,0,0,.09);--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--alt);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit;text-decoration:none}
+.nav{height:52px;position:sticky;top:0;z-index:20;background:rgba(255,255,255,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.navin{max-width:1280px;margin:auto;padding:0 24px;height:100%;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:16px;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.brand span{font-size:12px;font-weight:600;color:var(--blue);background:rgba(0,113,227,.1);padding:2px 9px;border-radius:999px}
+.nav-actions{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--muted)}
+.nav-actions a:hover{color:var(--ink)}
+.btn{border:none;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:background .15s,opacity .15s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-h)}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{background:rgba(0,0,0,.04)}
+.btn-danger{background:transparent;color:var(--red);border:1px solid rgba(217,48,37,.25)}
+.btn-danger:hover{background:rgba(217,48,37,.06)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.auth-wrap{max-width:440px;margin:72px auto;padding:0 20px}
+.auth-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:36px 32px;box-shadow:0 12px 32px rgba(0,0,0,.04)}
+.auth-card h1{font-size:28px;letter-spacing:-.03em;margin-bottom:8px}
+.auth-card p{font-size:15px;color:var(--muted);line-height:1.5;margin-bottom:24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.field input,.field select,.field textarea{width:100%;font-family:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid rgba(0,0,0,.14);border-radius:12px;padding:11px 13px;outline:none;transition:border-color .15s,box-shadow .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,.14)}
+.msg{margin-top:14px;font-size:14px;border-radius:10px;padding:10px 12px;display:none}
+.msg.err{display:block;background:#fdecea;color:var(--red)}
+.msg.ok{display:block;background:#e6f4ea;color:var(--green)}
+.studio{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:320px 1fr;gap:22px;align-items:start}
+.sidebar,.editor-card{background:#fff;border:1px solid var(--line);border-radius:22px}
+.sidebar{padding:18px;position:sticky;top:76px;max-height:calc(100vh - 100px);display:flex;flex-direction:column}
+.sb-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.sb-top h2{font-size:17px;letter-spacing:-.02em}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:none;background:var(--alt);color:var(--muted);font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer}
+.tab.active{background:var(--ink);color:#fff}
+.post-list{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.post-item{text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s}
+.post-item:hover{background:#fafafa}
+.post-item.active{border-color:var(--blue);background:rgba(0,113,227,.04)}
+.post-item .t{font-size:14px;font-weight:600;color:var(--ink);line-height:1.35;margin-bottom:5px}
+.post-item .m{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.03em}
+.pill.draft{background:#f1f3f4;color:#5f6368}
+.pill.scheduled{background:#fef7e0;color:var(--amber)}
+.pill.published,.pill.live{background:#e6f4ea;color:var(--green)}
+.editor-card{padding:26px}
+.editor-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.editor-head h2{font-size:20px;letter-spacing:-.02em}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.mode-toggle{display:inline-flex;background:var(--alt);border-radius:999px;padding:3px}
+.mode-toggle button{border:none;background:transparent;padding:5px 14px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted)}
+.mode-toggle button.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.body-area{min-height:360px;resize:vertical;line-height:1.65;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+.preview{min-height:360px;border:1px solid var(--line);border-radius:12px;padding:22px 24px;background:#fff;line-height:1.72;color:#333;font-size:16px}
+.preview h1,.preview h2,.preview h3{margin:20px 0 10px;color:var(--ink);letter-spacing:-.02em}
+.preview p{margin:12px 0}
+.preview ul,.preview ol{margin:10px 0 10px 22px}
+.preview blockquote{border-left:3px solid var(--blue);padding:6px 14px;margin:14px 0;color:var(--muted);background:var(--alt);border-radius:0 8px 8px 0}
+.preview code{background:var(--alt);padding:2px 6px;border-radius:5px;font-size:.9em}
+.preview pre{background:#111113;color:#f5f5f7;padding:14px 16px;border-radius:12px;overflow-x:auto;margin:14px 0}
+.preview pre code{background:none;padding:0;color:inherit}
+.preview a{color:var(--blue);text-decoration:underline}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.spacer{flex:1}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
+.hidden{display:none!important}
+@media(max-width:900px){.studio{grid-template-columns:1fr}.sidebar{position:static;max-height:none}.row2,.row3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="navin">
+    <a class="brand" href="/">Anshuman Tripathi <span>Writing Studio</span></a>
+    <div class="nav-actions">
+      <a href="/writing/" target="_blank" rel="noopener">View Writing Archive ↗</a>
+      <button id="logoutBtn" class="btn btn-ghost hidden" style="padding:6px 14px;font-size:13px">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<div id="loadingView" class="auth-wrap"><div class="auth-card"><p style="margin:0">Loading Writing Studio…</p></div></div>
+
+<!-- ONE-TIME SETUP -->
+<div id="setupView" class="auth-wrap hidden">
+  <div class="auth-card">
+    <h1>Set up your Studio</h1>
+    <p>One-time setup to claim your private blog admin account. Once created, this setup screen locks permanently.</p>
+    <form id="setupForm">
+      <div class="field"><label>One-Time Setup Code</label><input id="setupCode" required placeholder="AT-XXXX-XXXX-XXXX" autocomplete="off"></div>
+      <div class="field"><label>Your Admin Email</label><input id="setupEmail" type="email" required placeholder="you@anshumantripathi.co.in"></div>
+      <div class="field"><label>Choose Password (min 10 chars)</label><input id="setupPassword" type="password" required minlength="10" placeholder="Strong passphrase"></div>
+      <button class="btn btn-primary" style="width:100%" type="submit">Create Admin Account &amp; Enter</button>
+      <div id="setupMsg" class="msg"></div>
+    </form>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginView" class="auth-wrap hidden">
+  <div class="auth-card">
+    <h1>Sign in</h1>
+    <p>Write, draft, schedule, and publish essays to anshumantripathi.co.in.</p>
+    <form id="loginForm">
+      <div class="field"><label>Email</label><input id="loginEmail" type="email" required autocomplete="email"></div>
+      <div class="field"><label>Password</label><input id="loginPassword" type="password" required autocomplete="current-password"></div>
+      <button class="btn btn-primary" style="width:100%" type="submit">Sign in</button>
+      <div id="loginMsg" class="msg"></div>
+    </form>
+  </div>
+</div>
+
+<!-- STUDIO -->
+<main id="studioView" class="studio hidden">
+  <aside class="sidebar">
+    <div class="sb-top">
+      <h2>Posts</h2>
+      <button id="newPostBtn" class="btn btn-primary" style="padding:6px 13px;font-size:13px">+ New</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-filter="all">All</button>
+      <button class="tab" data-filter="draft">Drafts</button>
+      <button class="tab" data-filter="scheduled">Scheduled</button>
+      <button class="tab" data-filter="published">Published</button>
+    </div>
+    <div id="postList" class="post-list"></div>
+  </aside>
+
+  <section class="editor-card">
+    <div class="editor-head">
+      <h2 id="editorTitle">New Essay</h2>
+      <a id="viewLiveLink" class="btn btn-ghost hidden" target="_blank" rel="noopener" style="padding:6px 14px;font-size:13px">View Live ↗</a>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Title</label>
+        <input id="pTitle" placeholder="Why resumes break before the interview">
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <input id="pCategory" placeholder="Technology, Business, History, Philosophy" value="Technology">
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>URL Slug</label>
+        <input id="pSlug" placeholder="why-resumes-break">
+        <div class="hint">Auto-generated from title. Locked after first save.</div>
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select id="pStatus">
+          <option value="draft">Draft (private)</option>
+          <option value="scheduled">Scheduled (auto-publishes at time)</option>
+          <option value="published">Published (live now)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="scheduleField" class="field hidden">
+      <label>Publish Date &amp; Time (Your Local Time / IST)</label>
+      <input id="pScheduledAt" type="datetime-local">
+      <div class="hint">No redeploy needed — the essay appears automatically once this time passes.</div>
+    </div>
+
+    <div class="field">
+      <label>Short Excerpt (shown on Writing archive)</label>
+      <input id="pExcerpt" maxlength="320" placeholder="One or two crisp sentences summarizing the essay.">
+    </div>
+
+    <div class="field">
+      <div class="toolbar">
+        <label style="margin:0">Content (Markdown supported)</label>
+        <div class="mode-toggle">
+          <button type="button" id="modeWrite" class="active">Write</button>
+          <button type="button" id="modePreview">Preview</button>
+        </div>
+      </div>
+      <textarea id="pContent" class="body-area" placeholder="## Opening idea&#10;&#10;Write freely in Markdown..."></textarea>
+      <div id="pPreview" class="preview hidden"></div>
+    </div>
+
+    <div id="editorMsg" class="msg"></div>
+
+    <div class="actions">
+      <button id="saveBtn" class="btn btn-primary" type="button">Save Post</button>
+      <button id="publishNowBtn" class="btn btn-ghost" type="button">Publish Now</button>
+      <div class="spacer"></div>
+      <button id="deleteBtn" class="btn btn-danger hidden" type="button">Delete</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let allPosts = [];
+let activeFilter = 'all';
+let editingSlug = null;
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function safeUrl(u) {
+  const s = String(u || '').trim();
+  if (/^(https?:\/\/|\/|#)/i.test(s)) return s;
+  return '#';
+}
+
+function renderMd(md) {
+  const src = String(md || '').replace(/\r\n/g, '\n');
+  const blocks = [];
+  let text = src.replace(/```([\s\S]*?)```/g, (_, code) => {
+    const idx = blocks.length;
+    blocks.push('<pre><code>' + esc(code.trim()) + '</code></pre>');
+    return `\n@@BLOCK_${idx}@@\n`;
+  });
+  text = esc(text);
+  const inline = (line) => line
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => `<a href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+
+  const lines = text.split('\n');
+  const out = [];
+  let listType = null;
+  const closeList = () => { if (listType) { out.push(`</${listType}>`); listType = null; } };
+
+  for (const raw of lines) {
+    const l = raw.trim();
+    if (!l) { closeList(); continue; }
+    if (/^@@BLOCK_\d+@@$/.test(l)) { closeList(); out.push(l); continue; }
+    if (l.startsWith('### ')) { closeList(); out.push(`<h3>${inline(l.slice(4))}</h3>`); continue; }
+    if (l.startsWith('## ')) { closeList(); out.push(`<h2>${inline(l.slice(3))}</h2>`); continue; }
+    if (l.startsWith('# ')) { closeList(); out.push(`<h1>${inline(l.slice(2))}</h1>`); continue; }
+    if (l.startsWith('&gt; ')) { closeList(); out.push(`<blockquote>${inline(l.slice(5))}</blockquote>`); continue; }
+    if (/^[-*] /.test(l)) {
+      if (listType !== 'ul') { closeList(); out.push('<ul>'); listType = 'ul'; }
+      out.push(`<li>${inline(l.slice(2))}</li>`); continue;
+    }
+    if (/^\d+\. /.test(l)) {
+      if (listType !== 'ol') { closeList(); out.push('<ol>'); listType = 'ol'; }
+      out.push(`<li>${inline(l.replace(/^\d+\. /, ''))}</li>`); continue;
+    }
+    closeList();
+    out.push(`<p>${inline(l)}</p>`);
+  }
+  closeList();
+  return out.join('\n').replace(/@@BLOCK_(\d+)@@/g, (_, i) => blocks[Number(i)] || '');
+}
+
+function showMsg(el, text, ok = false) {
+  el.textContent = text;
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+}
+function clearMsg(el) { el.className = 'msg'; el.textContent = ''; }
+
+function showView(view) {
+  ['loadingView','setupView','loginView','studioView'].forEach(id => $(id).classList.toggle('hidden', id !== view));
+  $('logoutBtn').classList.toggle('hidden', view !== 'studioView');
+}
+
+function slugify(t) {
+  return String(t || '').toLowerCase().trim().replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+}
+
+function toLocalInput(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const pad = (n) => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function updateScheduleVis() {
+  $('scheduleField').classList.toggle('hidden', $('pStatus').value !== 'scheduled');
+}
+
+function resetEditor() {
+  editingSlug = null;
+  $('editorTitle').textContent = 'New Essay';
+  $('pTitle').value = '';
+  $('pSlug').value = '';
+  $('pSlug').disabled = false;
+  $('pCategory').value = 'Technology';
+  $('pExcerpt').value = '';
+  $('pContent').value = '';
+  $('pStatus').value = 'draft';
+  $('pScheduledAt').value = '';
+  $('deleteBtn').classList.add('hidden');
+  $('viewLiveLink').classList.add('hidden');
+  updateScheduleVis();
+  clearMsg($('editorMsg'));
+  renderList();
+}
+
+function selectPost(slug) {
+  const p = allPosts.find(x => x.slug === slug);
+  if (!p) return;
+  editingSlug = p.slug;
+  $('editorTitle').textContent = p.title;
+  $('pTitle').value = p.title || '';
+  $('pSlug').value = p.slug || '';
+  $('pSlug').disabled = true;
+  $('pCategory').value = p.category || 'Essay';
+  $('pExcerpt').value = p.excerpt || '';
+  $('pContent').value = p.content || '';
+  $('pStatus').value = p.status || 'draft';
+  $('pScheduledAt').value = toLocalInput(p.scheduledAt);
+  $('deleteBtn').classList.remove('hidden');
+  if (p.isLive) {
+    $('viewLiveLink').href = `/writing/post.html?slug=${encodeURIComponent(p.slug)}`;
+    $('viewLiveLink').classList.remove('hidden');
+  } else {
+    $('viewLiveLink').classList.add('hidden');
+  }
+  updateScheduleVis();
+  clearMsg($('editorMsg'));
+  renderList();
+}
+
+function renderList() {
+  const items = allPosts.filter(p => activeFilter === 'all' || p.status === activeFilter);
+  const el = $('postList');
+  if (!items.length) {
+    el.innerHTML = `<div style="font-size:13px;color:var(--muted);padding:14px 4px">No posts here yet.</div>`;
+    return;
+  }
+  el.innerHTML = items.map(p => {
+    const label = p.status === 'scheduled' && p.isLive ? 'live' : p.status;
+    const dt = p.publishedAt || p.scheduledAt || p.updatedAt;
+    const shortDt = dt ? new Date(dt).toLocaleDateString('en-IN', { day:'numeric', month:'short' }) : '';
+    return `<button class="post-item ${p.slug === editingSlug ? 'active' : ''}" data-slug="${esc(p.slug)}">
+      <div class="t">${esc(p.title)}</div>
+      <div class="m"><span class="pill ${esc(label)}">${esc(label)}</span><span>${esc(shortDt)}</span></div>
+    </button>`;
+  }).join('');
+  el.querySelectorAll('.post-item').forEach(btn => btn.addEventListener('click', () => selectPost(btn.dataset.slug)));
+}
+
+async function loadPosts() {
+  const r = await fetch('/api/admin/posts');
+  if (r.status === 401) return showView('loginView');
+  const d = await r.json();
+  allPosts = d.posts || [];
+  renderList();
+}
+
+async function savePost(overrideStatus) {
+  clearMsg($('editorMsg'));
+  const status = overrideStatus || $('pStatus').value;
+  if (overrideStatus) { $('pStatus').value = overrideStatus; updateScheduleVis(); }
+  const payload = {
+    title: $('pTitle').value.trim(),
+    slug: $('pSlug').value.trim(),
+    category: $('pCategory').value.trim() || 'Essay',
+    excerpt: $('pExcerpt').value.trim(),
+    content: $('pContent').value,
+    status,
+    scheduledAt: status === 'scheduled' && $('pScheduledAt').value ? new Date($('pScheduledAt').value).toISOString() : null,
+  };
+  const method = editingSlug ? 'PATCH' : 'POST';
+  if (editingSlug) payload.slug = editingSlug;
+
+  $('saveBtn').disabled = true;
+  try {
+    const r = await fetch('/api/admin/posts', {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const d = await r.json();
+    if (!r.ok) return showMsg($('editorMsg'), d.error || 'Could not save post.');
+    await loadPosts();
+    selectPost(d.post.slug);
+    showMsg($('editorMsg'), status === 'published' ? 'Published live!' : status === 'scheduled' ? 'Scheduled successfully!' : 'Draft saved.', true);
+  } finally {
+    $('saveBtn').disabled = false;
+  }
+}
+
+$('pTitle').addEventListener('input', () => {
+  if (!editingSlug) $('pSlug').value = slugify($('pTitle').value);
+});
+$('pStatus').addEventListener('change', updateScheduleVis);
+$('newPostBtn').addEventListener('click', resetEditor);
+$('saveBtn').addEventListener('click', () => savePost());
+$('publishNowBtn').addEventListener('click', () => savePost('published'));
+$('deleteBtn').addEventListener('click', async () => {
+  if (!editingSlug || !confirm(`Delete "${$('pTitle').value}" permanently?`)) return;
+  const r = await fetch(`/api/admin/posts?slug=${encodeURIComponent(editingSlug)}`, { method: 'DELETE' });
+  if (!r.ok) return showMsg($('editorMsg'), 'Failed to delete post.');
+  await loadPosts();
+  resetEditor();
+});
+
+$('modeWrite').addEventListener('click', () => {
+  $('modeWrite').classList.add('active'); $('modePreview').classList.remove('active');
+  $('pContent').classList.remove('hidden'); $('pPreview').classList.add('hidden');
+});
+$('modePreview').addEventListener('click', () => {
+  $('modePreview').classList.add('active'); $('modeWrite').classList.remove('active');
+  $('pPreview').innerHTML = renderMd($('pContent').value);
+  $('pContent').classList.add('hidden'); $('pPreview').classList.remove('hidden');
+});
+
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  t.classList.add('active'); activeFilter = t.dataset.filter; renderList();
+}));
+
+$('setupForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); clearMsg($('setupMsg'));
+  const r = await fetch('/api/admin/setup', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ setupCode: $('setupCode').value.trim(), email: $('setupEmail').value.trim(), password: $('setupPassword').value }),
+  });
+  const d = await r.json();
+  if (!r.ok) return showMsg($('setupMsg'), d.error || 'Setup failed.');
+  showView('studioView'); await loadPosts(); resetEditor();
+});
+
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); clearMsg($('loginMsg'));
+  const r = await fetch('/api/admin/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: $('loginEmail').value.trim(), password: $('loginPassword').value }),
+  });
+  const d = await r.json();
+  if (!r.ok) return showMsg($('loginMsg'), d.error || 'Invalid credentials.');
+  showView('studioView'); await loadPosts(); resetEditor();
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+  await fetch('/api/admin/logout', { method: 'POST' });
+  allPosts = []; editingSlug = null; showView('loginView');
+});
+
+(async () => {
+  try {
+    const r = await fetch('/api/admin/status');
+    const d = await r.json();
+    if (!d.initialized) return showView('setupView');
+    if (!d.authenticated) return showView('loginView');
+    showView('studioView');
+    await loadPosts();
+    resetEditor();
+  } catch {
+    showView('loginView');
+  }
+})();
+</script>
+</body>
+</html>
